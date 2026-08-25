@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -741,7 +742,7 @@ SOFTWARE.</div>
         <div id="hc-result" style="margin-top:22px;"></div>
 
         <div class="norm-hint" style="margin-top:16px;">
-          ℹ️ <b>Standardfall</b> nach dt. NA: Anforderungsklasse S3 (50 Jahre Nutzungsdauer, allgemeiner Hochbau, Regelausführung nach DIN EN 13670/DIN 1045-3). Δc<sub>dev</sub>=10mm (Standard-Vorhaltemaß). Für Sonderfälle (100 Jahre Nutzungsdauer, besondere Qualitätssicherung, Platten-Sonderregel etc.) ist eine gesonderte Prüfung nach Tabelle 4.3DE erforderlich — hier nicht abgebildet. XF/XA/XM wirken sich auf die Betonzusammensetzung (Güte, w/z-Wert, Luftgehalt) aus, nicht auf c<sub>nom</sub> — hier nur zur vollständigen Dokumentation erfasst.
+          ℹ️ <b>Standardfall</b> nach dt. NA: Anforderungsklasse S3 (50 Jahre Nutzungsdauer, allgemeiner Hochbau, Regelausführung nach DIN EN 13670/DIN 1045-3). Δc<sub>dev</sub>=10mm bei XC1 (oder keiner gewählten Klasse); Δc<sub>dev</sub>=15mm bei XC2/XC3/XC4/XD1-3/XS1-3 (wird unten automatisch berücksichtigt). Für Sonderfälle (100 Jahre Nutzungsdauer, besondere Qualitätssicherung, Platten-Sonderregel etc.) ist eine gesonderte Prüfung nach Tabelle 4.3DE erforderlich — hier nicht abgebildet. XF/XA/XM wirken sich auf die Betonzusammensetzung (Güte, w/z-Wert, Luftgehalt) aus, nicht auf c<sub>nom</sub> — hier nur zur vollständigen Dokumentation erfasst.
         </div>
       </div>
     </div>
@@ -2201,7 +2202,16 @@ SOFTWARE.</div>
       const cminB   = d;
       const cminDur = governing ? governing.cminDur : 0;
       const cmin    = Math.max(cminB, cminDur, 10);
-      const cnom    = cmin + this.deltaCdev;
+
+      // Δcdev ist NICHT pauschal 10mm: Für die Expositionsklassen XC2, XC3, XC4, XD1-3, XS1-3
+      // gilt ein erhöhtes Vorhaltemaß von 15mm (unabhängig davon, ob im Einzelfall Verbund
+      // oder Dauerhaftigkeit für cmin maßgebend ist) — nur bei XC1 oder wenn keine dieser
+      // Klassen gewählt ist, bleibt es bei 10mm. Quelle: Zement-Merkblatt B9 (Δcdev=1,0cm für
+      // XC1, Δcdev=1,5cm für XC2/XC3/XC4/XD/XS), gegengeprüft anhand einer externen
+      // Referenztabelle (cnom je Expositionsklasse/Stabdurchmesser) — Übereinstimmung bestätigt.
+      const isHigherDurClass = governing && governing.cls !== 'XC1';
+      const deltaCdev = isHigherDurClass ? 15 : 10;
+      const cnom    = cmin + deltaCdev;
 
       const selectedLabel = selected.length
         ? selected.map(c => c.cls).join(', ')
@@ -2257,7 +2267,7 @@ SOFTWARE.</div>
             <tr><td>c<sub>min,b</sub> (Verbund, = Ø)</td><td>${cminB.toFixed(0)} mm</td></tr>
             <tr><td>c<sub>min,dur</sub> (Dauerhaftigkeit)</td><td>${governing ? cminDur.toFixed(0) + ' mm' : '– (nicht maßgebend)'}</td></tr>
             <tr><td>c<sub>min</sub> = max(c<sub>min,b</sub>; c<sub>min,dur</sub>; 10mm)</td><td><b>${cmin.toFixed(0)} mm</b></td></tr>
-            <tr><td>Δc<sub>dev</sub> (Vorhaltemaß)</td><td>${this.deltaCdev.toFixed(0)} mm</td></tr>
+            <tr><td>Δc<sub>dev</sub> (Vorhaltemaß)</td><td><b>${deltaCdev.toFixed(0)} mm</b> <small style="color:var(--text-muted);">${isHigherDurClass ? '(XC2/XC3/XC4/XD/XS)' : '(XC1 oder keine Klasse)'}</small></td></tr>
             <tr style="border-top:1px solid var(--border);"><td><b>c<sub>nom</sub> = c<sub>min</sub> + Δc<sub>dev</sub></b></td><td><b style="font-size:15px;color:var(--accent);">${cnom.toFixed(0)} mm</b></td></tr>
             <tr style="border-top:1px solid var(--border);"><td>Mindestbetongüte (aus gewählten Klassen)</td><td><b>${strictestGradeClass ? strictestGradeClass.minGrade : '– (keine Anforderung)'}</b></td></tr>
           </tbody>
@@ -3369,4 +3379,3 @@ SOFTWARE.</div>
 </script>
 </body>
 </html>
-
