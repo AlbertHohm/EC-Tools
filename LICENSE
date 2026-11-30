@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+---
+
+Third-party fonts embedded in the HTML files are licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org):
+
+- Oswald — Copyright 2016 The Oswald Project Authors
+- DM Sans — Copyright 2014 The DM Sans Project Authors
+- JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors
+- IBM Plex Sans, IBM Plex Mono — Copyright 2017–2019 IBM Corp.
+- Space Grotesk — Copyright 2020 The Space Grotesk Project Authors
